@@ -2,55 +2,23 @@ import os
 from flask import Flask, jsonify, request, session
 
 app = Flask(__name__)
-app.secret_key = "chave_secreta"  # necessário para usar session
 
-# ──────────────────────────────────────────────
-# Credenciais
-# ──────────────────────────────────────────────
-USER  = "admin"
-SENHA = "admin123"
+email = "usuario@esoft.com"
+password = "Abc123"
 
-# ──────────────────────────────────────────────
-# Dados
-# ──────────────────────────────────────────────
-jogos = [
-    {'id': 1, 'nome': "Elden Ring", 'tipo': "RPG",     'nota': 10, 'Review': "Muito bom!"},
-    {'id': 2, 'nome': "Zelda",      'tipo': "Aventura", 'nota': 10, 'Review': "Muito bom!"},
-    {'id': 3, 'nome': "Pokemon",    'tipo': "Aventura", 'nota': 10, 'Review': "Muito bom!"},
-]
+jogos = []
 
-# ──────────────────────────────────────────────
-# Guarda de rotas – roda antes de qualquer requisição
-# ──────────────────────────────────────────────
-@app.before_request
-def verificar_login():
-    if request.endpoint not in ('login', 'logout') and not session.get('logado'):
-        return jsonify({"erro": "Acesso negado. Faça login em POST /login"}), 401
 
-# ──────────────────────────────────────────────
-# POST /login
-# ──────────────────────────────────────────────
+
 @app.route('/login', methods=['POST'])
 def login():
     dados = request.get_json()
 
-    if dados.get("user") == USER and dados.get("senha") == SENHA:
-        session['logado'] = True
-        return jsonify({"mensagem": "Login realizado com sucesso!"}), 200
+    if dados.get("email") == email and dados.get("password") == password:
+        return jsonify({"token": "550e8400-e29b-41d4-a716-446655440000""}), 200
     else:
         return jsonify({"erro": "Usuário ou senha inválidos."}), 401
 
-# ──────────────────────────────────────────────
-# POST /logout
-# ──────────────────────────────────────────────
-@app.route('/logout', methods=['POST'])
-def logout():
-    session.clear()
-    return jsonify({"mensagem": "Logout realizado com sucesso!"}), 200
-
-# ──────────────────────────────────────────────
-# Rotas – jogos
-# ──────────────────────────────────────────────
 
 @app.route('/jogos', methods=['GET'])
 def obter_jogos():
