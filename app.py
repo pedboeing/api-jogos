@@ -1,7 +1,9 @@
 import os
-from flask import Flask, jsonify, request, session
+from flask import Flask, jsonify, request
+from flask_cors import CORS
 
 app = Flask(__name__)
+CORS(app)
 
 email = "usuario@esoft.com"
 password = "Abc123"
@@ -15,7 +17,7 @@ def login():
     dados = request.get_json()
 
     if dados.get("email") == email and dados.get("password") == password:
-        return jsonify({"token": "550e8400-e29b-41d4-a716-446655440000""}), 200
+        return jsonify({"token": "550e8400-e29b-41d4-a716-446655440000"}), 200
     else:
         return jsonify({"erro": "Usuário ou senha inválidos."}), 401
 
@@ -37,7 +39,7 @@ def obter_jogo_id(id):
 def editar_jogo(id):
     jogo_alterado = request.get_json()
 
-    campos_obrigatorios = ['nome', 'tipo', 'nota', 'Review']
+    campos_obrigatorios = ['nome', 'tipo', 'nota', 'review']
 
     campos_invalidos = [campo for campo in jogo_alterado if campo not in campos_obrigatorios]
     if campos_invalidos:
@@ -62,7 +64,7 @@ def editar_jogo(id):
 def criar_jogo():
     novo_jogo = request.get_json()
 
-    campos_obrigatorios = ['nome', 'tipo', 'nota', 'Review']
+    campos_obrigatorios = ['nome', 'tipo', 'nota', 'review']
     campos_faltando = [campo for campo in campos_obrigatorios if campo not in novo_jogo]
 
     if campos_faltando:
@@ -71,7 +73,7 @@ def criar_jogo():
     if not isinstance(novo_jogo['nota'], (int, float)):
         return jsonify({"erro": "O campo 'nota' deve ser um número."}), 400
 
-    novo_jogo['id'] = max(jogo['id'] for jogo in jogos) + 1
+    novo_jogo['id'] = max([jogo['id'] for jogo in jogos], default=0) + 1
     jogos.append(novo_jogo)
     return jsonify(novo_jogo), 201
 
@@ -81,7 +83,7 @@ def excluir_jogo(id):
     for indice, jogo in enumerate(jogos):
         if jogo.get('id') == id:
             del jogos[indice]
-            return jsonify({"mensagem": "Jogo deletado com sucesso!"}), 204
+            return jsonify({"mensagem": "Jogo deletado com sucesso!"}), 200
     return jsonify({"erro": "Jogo não encontrado."}), 404
 
 
